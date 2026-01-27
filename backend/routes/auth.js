@@ -1,47 +1,21 @@
 const express = require('express');
 const router = express.Router();
+const userSignIn = require('../controller/signin');
+const userSignUp = require('../controller/signup');
+const userDetails = require('../controller/userDetails');
+const authToken = require('../middleware/authToken');
+const userLogout = require("../controller/userLogout");
+const updateUser = require("../controller/updateUser");
+const changeRole = require("../controller/changeRole");
 
-// Test route
-router.get('/test', (req, res) => {
-    res.json({ message: 'Auth routes working!' });
-});
+// Authentication routes
+router.post('/login', userSignIn);
+router.post('/signup', userSignUp);
+router.get('/user-details', authToken, userDetails);
+router.get("/logout", userLogout);
 
-// Login route (placeholder)
-router.post('/login', (req, res) => {
-    const { email, password } = req.body;
-    
-    // Placeholder logic - replace with actual authentication
-    if (email && password) {
-        res.json({
-            success: true,
-            message: 'Login successful',
-            user: { email }
-        });
-    } else {
-        res.status(400).json({
-            success: false,
-            message: 'Email and password are required'
-        });
-    }
-});
-
-// Signup route (placeholder)
-router.post('/signup', (req, res) => {
-    const { name, email, password } = req.body;
-    
-    // Placeholder logic - replace with actual user creation
-    if (name && email && password) {
-        res.json({
-            success: true,
-            message: 'Signup successful',
-            user: { name, email }
-        });
-    } else {
-        res.status(400).json({
-            success: false,
-            message: 'All fields are required'
-        });
-    }
-});
+// User management routes (admin only)
+router.put("/update-user", authToken, updateUser);
+router.put("/change-role", authToken, changeRole);
 
 module.exports = router;

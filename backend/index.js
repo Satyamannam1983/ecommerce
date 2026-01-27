@@ -1,24 +1,29 @@
-const express = require('express');
-const cors = require('cors');
-require('dotenv').config();
+const express = require("express");
+const cors = require("cors");
+require("dotenv").config();
+const cookieParser = require("cookie-parser");
+const { connectDB } = require("./config/db");
 
 const app = express();
 
-// Middleware
-app.use(cors());
-app.use(express.json());
+connectDB();
 
-// Routes
-app.get('/', (req, res) => {
-    res.json({ message: 'Backend server is running!' });
+app.use(cors({
+  origin: process.env.FRONTEND_URL,
+  credentials: true,
+}));
+
+app.use(express.json());
+app.use(cookieParser());
+
+app.get("/", (req, res) => {
+  res.json({ message: "Backend server is running!" });
 });
 
-// Auth routes
-app.use('/api/auth', require('./routes/auth'));
+app.use("/api/auth", require("./routes/auth"));
+app.use("/api/product", require("./routes/product"));
 
 const PORT = process.env.PORT || 8080;
-
-// Start server
 app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+  console.log(`Server is running on port ${PORT}`);
 });
